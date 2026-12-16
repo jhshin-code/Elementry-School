@@ -86,7 +86,7 @@
     .badge-class { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
     .badge-unassigned { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
 
-    /* 최상단 우측 총 교사/학생 인원 표시 Pill */
+    /* 최상단 우측 총 교사인원 / 총 학생인원 표시 Pill */
     .headcount-pill {
       display: inline-flex; align-items: center; gap: 8px;
       background: #f8fafc; border: 1px solid var(--border-strong);
@@ -115,8 +115,6 @@
 
     .admin-only { display: none !important; }
     body.is-admin .admin-only { display: inline-flex !important; }
-    .admin-only-block { display: none !important; }
-    body.is-admin .admin-only-block { display: block !important; }
 
     /* =====================================================================
        DESKTOP-ONLY ARCHITECTURE (body.device-desktop)
@@ -281,7 +279,7 @@
       align-content: start; margin-top: 8px; padding-right: 2px;
     }
     body.device-desktop .teacher-classes-scroll { overflow-y: auto; padding-right: 4px; }
-    body.device-desktop .class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 10px; }
+    body.device-desktop .class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 10px; }
 
     body.device-desktop .desktop-table-scroll {
       flex: 1; min-height: 0; overflow: auto;
@@ -297,30 +295,27 @@
     body.device-desktop tbody td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
     body.device-desktop tbody tr:hover td { background: #f8fafc; }
 
-    body.device-desktop .cal-workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 330px; gap: 14px; }
+    /* Desktop Full-Width Calendar (우측 패널 제거로 전체 폭 사용) */
+    body.device-desktop .cal-workspace {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+    }
     body.device-desktop .cal-main-box {
-      display: flex; flex-direction: column; min-height: 0;
+      flex: 1; display: flex; flex-direction: column; min-height: 0;
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
     }
     body.device-desktop .cal-grid-header {
-      display: grid; grid-template-columns: 2.45fr 0.7fr 0.7fr 0.7fr 0.7fr 1fr 1fr;
+      display: grid; grid-template-columns: 2.35fr 0.72fr 0.72fr 0.72fr 0.72fr 1fr 1fr;
       flex-shrink: 0; border-bottom: 1px solid var(--border);
     }
     body.device-desktop .cal-grid-body {
       flex: 1; min-height: 0; display: grid;
-      grid-template-columns: 2.45fr 0.7fr 0.7fr 0.7fr 0.7fr 1fr 1fr;
+      grid-template-columns: 2.35fr 0.72fr 0.72fr 0.72fr 0.72fr 1fr 1fr;
       grid-template-rows: repeat(6, minmax(0, 1fr));
     }
     body.device-desktop .cal-cell {
-      padding: 5px 6px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 6px 7px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
       display: flex; flex-direction: column; gap: 3px; overflow-y: auto; cursor: pointer;
     }
-    body.device-desktop .cal-side-panel {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 14px; display: flex; flex-direction: column; min-height: 0; overflow: hidden;
-    }
-    body.device-desktop .cal-side-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    body.device-desktop .cal-quick-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
 
     body.device-desktop .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
@@ -398,18 +393,15 @@
     body.device-mobile .mobile-cards { display: flex; flex-direction: column; gap: 8px; }
     body.device-mobile .m-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
 
-    body.device-mobile .cal-workspace { display: flex; flex-direction: column; gap: 12px; }
+    body.device-mobile .cal-workspace { display: flex; flex-direction: column; }
     body.device-mobile .cal-main-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     body.device-mobile .cal-grid-header,
-    body.device-mobile .cal-grid-body { display: grid; grid-template-columns: 1.5fr repeat(4, 0.84fr) 1fr 1fr; }
+    body.device-mobile .cal-grid-body { display: grid; grid-template-columns: 1.55fr repeat(4, 0.82fr) 1fr 1fr; }
     body.device-mobile .cal-cell {
-      min-height: 58px; padding: 4px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      min-height: 74px; padding: 4px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
       display: flex; flex-direction: column; gap: 2px; cursor: pointer;
     }
-    body.device-mobile .cal-event { font-size: 10px; padding: 2px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    body.device-mobile .cal-side-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
-    body.device-mobile .cal-side-list { display: flex; flex-direction: column; gap: 8px; }
-    body.device-mobile .cal-quick-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    body.device-mobile .cal-event { font-size: 10px; padding: 2px 4px; line-height: 1.3; }
 
     body.device-mobile .mobile-bottom-nav {
       display: grid; grid-template-columns: repeat(5, 1fr);
@@ -445,6 +437,8 @@
     .head-kinder { background: #115e59; }
     .head-elem { background: #1e3a5f; }
     .org-class-card-head .cnt-pill { font-size: 10.5px; font-weight: 500; background: rgba(255,255,255,0.16); padding: 1px 6px; border-radius: 999px; }
+    .org-editable-name { cursor: pointer; text-decoration: underline dotted rgba(255,255,255,0.55); text-underline-offset: 3px; }
+    .org-editable-name:hover { opacity: 0.88; }
     .org-class-section { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; }
     .org-class-section:last-child { border-bottom: none; }
     .org-sec-label { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
@@ -482,7 +476,7 @@
     .class-card { background: #fff; border: 1px solid var(--border); border-radius: 7px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
     .class-card.drag-over { border-color: var(--accent); background: var(--accent-soft); }
     .class-card.leader-card { border-color: #334155; border-width: 1.5px; }
-    .class-header { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 13px; }
+    .class-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 700; font-size: 13px; }
     .assigned-tags { display: flex; flex-wrap: wrap; gap: 4px; min-height: 24px; }
     .assigned-tag {
       display: inline-flex; align-items: center; gap: 4px; background: #f1f5f9; color: #0f172a;
@@ -682,7 +676,7 @@
     </header>
 
     <main>
-      <!-- ==================== TAB 1 (기본 첫 화면): 월별 캘린더 ==================== -->
+      <!-- ==================== TAB 1 (기본 첫 화면): 월별 캘린더 (전체 폭 확장) ==================== -->
       <section id="tab-calendar" class="tab-panel active">
         <div class="toolbar">
           <div class="toolbar-group">
@@ -699,7 +693,11 @@
           </div>
           <div class="toolbar-group">
             <span class="desktop-only" style="font-size:11.5px; color:var(--muted);">드래그 이동 · Alt+드래그 복사 · 첨부파일 클릭 미리보기</span>
-            <button class="btn btn-primary btn-sm admin-only" onclick="openEventModal(null, selectedCalDate)">+ 일정/행사/기능 등록</button>
+            <div class="toolbar-group admin-only">
+              <button class="btn btn-primary btn-sm" onclick="openEventModal(null, selectedCalDate, '행사')">+ 행사</button>
+              <button class="btn btn-sm" onclick="openEventModal(null, selectedCalDate, '일정')">+ 일정</button>
+              <button class="btn btn-sm" onclick="openEventModal(null, selectedCalDate, '기능')">+ 기능</button>
+            </div>
           </div>
         </div>
 
@@ -716,24 +714,6 @@
               <div class="cal-dow">목</div><div class="cal-dow">금</div><div class="cal-dow sat">토</div>
             </div>
             <div id="calGridBody" class="cal-grid-body"></div>
-          </div>
-
-          <div class="cal-side-panel">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border);">
-              <strong id="selectedDateLabel" style="font-size:13.5px;">선택된 날짜</strong>
-              <button class="btn btn-primary btn-xs admin-only" onclick="openEventModal(null, selectedCalDate)">+ 추가</button>
-            </div>
-            <div id="selectedDateEvents" class="cal-side-list"></div>
-
-            <!-- 선택 날짜 빠른 등록 (행사 / 일정 / 기능 바로 선택) -->
-            <div class="cal-quick-box admin-only-block">
-              <div style="font-size:11.5px; font-weight:700; color:var(--text-sub); margin-bottom:6px;">선택 날짜 빠른 등록</div>
-              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:5px;">
-                <button class="btn btn-sm" onclick="openEventModal(null, selectedCalDate, '행사')">+ 행사</button>
-                <button class="btn btn-sm" onclick="openEventModal(null, selectedCalDate, '일정')">+ 일정</button>
-                <button class="btn btn-sm" onclick="openEventModal(null, selectedCalDate, '기능')">+ 기능</button>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -773,7 +753,7 @@
       <section id="tab-teachers" class="tab-panel">
         <div class="toolbar">
           <div class="toolbar-group">
-            <span style="font-size:12px; color:var(--muted);">관리자 모드에서 교사를 클릭하거나 드래그하여 분반에 배정할 수 있습니다.</span>
+            <span style="font-size:12px; color:var(--muted);">관리자 모드에서 교사 배정 및 분반 이름을 수정할 수 있습니다.</span>
           </div>
           <div class="toolbar-group">
             <button class="btn btn-sm" onclick="copyKakaoNotice()">편성 공지 복사</button>
@@ -960,27 +940,17 @@
       <input type="date" id="evDate" />
     </div>
 
-    <!-- ① 행사 입력 영역 -->
+    <!-- ① 행사 입력 영역 (행사 분류 삭제됨) -->
     <div id="evFieldsEvent">
       <div class="form-grid-2">
         <div class="form-row">
-          <label>행사 분류</label>
-          <select id="evCategory">
-            <option value="예배/절기">예배/절기</option>
-            <option value="행사/캠프">행사/캠프</option>
-            <option value="교사회의">교사회의</option>
-            <option value="생일/심방">생일/심방</option>
-            <option value="기타">기타</option>
-          </select>
+          <label>행사 제목 *</label>
+          <input type="text" id="evTitle" placeholder="예: 주일예배 / 여름성경학교" />
         </div>
         <div class="form-row">
           <label>시간</label>
           <input type="text" id="evTime" placeholder="예: 10:30 또는 10:30~12:00" />
         </div>
-      </div>
-      <div class="form-row">
-        <label>행사 제목 *</label>
-        <input type="text" id="evTitle" placeholder="예: 주일예배 / 여름성경학교" />
       </div>
       <div class="form-row">
         <label>상세 내용</label>
@@ -1237,7 +1207,6 @@
   let copyEventSource = null;
   let cloudLogs = [];
 
-  // 모달 내 캘린더 임시 상태
   let modalMainType = "행사";
   let tempEventAttachment = null;
   let activePreviewBlobUrl = null;
@@ -1247,7 +1216,7 @@
   const TAB_META = {
     calendar: { title: "월별 캘린더", desc: "행사 · 일정 · 기능(반주/찬양/찬율/손유희)을 관리하고 첨부파일을 미리봅니다." },
     org:      { title: "통합 조직도", desc: "분반별 담당 교사와 소속 학생 현황을 한눈에 확인합니다." },
-    teachers: { title: "교사 명단 및 분반 매칭", desc: "교사 명단을 관리하고 각 분반 및 행정 직책을 배정합니다." },
+    teachers: { title: "교사 명단 및 분반 매칭", desc: "교사 명단을 관리하고 분반 이름 수정 및 교사 배정을 진행합니다." },
     students: { title: "학생 정보 관리", desc: "생년월일 기준 학년 자동 계산, 학년별 인원 현황, 분반 배정 및 연락처를 관리합니다." },
     lessons:  { title: "주별 공과", desc: "주일 공과 목록을 조회하고 엑셀 파일로 일괄 등록합니다." }
   };
@@ -1554,9 +1523,7 @@
         type: "일정",
         cls: "ev-type-schedule",
         pillCls: "tp-schedule",
-        shortText: `${timeStr}${ev.title}`,
-        detailTitle: ev.title,
-        detailMeta: ev.time ? `시간: ${ev.time}` : "일정"
+        shortText: `${timeStr}${ev.title}`
       };
     }
     if (mType === "기능") {
@@ -1567,20 +1534,16 @@
         type: "기능",
         cls: "ev-type-duty",
         pillCls: "tp-duty",
-        shortText: `[${dept}] ${role}: ${person}`,
-        detailTitle: `${dept} · ${role} (${person})`,
-        detailMeta: ev.memo || ""
+        shortText: `[${dept}] ${role}: ${person}`
       };
     }
-    // 기본: 행사
+    // 기본: 행사 (분류 없음)
     const timeStr = ev.time ? `${ev.time} ` : "";
     return {
       type: "행사",
       cls: "ev-type-event",
       pillCls: "tp-event",
-      shortText: `${timeStr}${ev.title}`,
-      detailTitle: ev.title,
-      detailMeta: `${ev.category || "행사"}${ev.time ? " · " + ev.time : ""}`
+      shortText: `${timeStr}${ev.title}`
     };
   }
 
@@ -1626,54 +1589,16 @@
         </div>`;
     }
     document.getElementById("calGridBody").innerHTML = html;
-    renderSelectedDatePanel();
   }
 
   function onCalEventClick(evId) {
     const ev = state.events.find(x => x.id === evId);
     if (!ev) return;
-    // 뷰어 모드에서 첨부파일이 있는 행사 클릭 시 바로 미리보기 열기, 아니면 상세 모달 열기
     if (!isAdmin && ev.attachment && ev.attachment.dataUrl) {
       previewEventAttachment(evId);
       return;
     }
     openEventModal(evId);
-  }
-
-  function renderSelectedDatePanel() {
-    const labelEl = document.getElementById("selectedDateLabel");
-    const listEl = document.getElementById("selectedDateEvents");
-    const dObj = new Date(selectedCalDate + "T00:00:00");
-    const dow = isNaN(dObj.getTime()) ? "" : ` (${["일","월","화","수","목","금","토"][dObj.getDay()]})`;
-    labelEl.textContent = `${selectedCalDate}${dow}`;
-
-    const evs = state.events.filter(ev => {
-      if (ev.date !== selectedCalDate) return false;
-      const mType = ev.mainType || "행사";
-      return calTypeFilter === "all" || mType === calTypeFilter;
-    });
-
-    listEl.innerHTML = evs.map(ev => {
-      const info = getEventDisplayInfo(ev);
-      const hasFile = !!(ev.attachment && ev.attachment.dataUrl);
-      return `
-        <div class="cal-event ${info.cls}" style="padding:9px 10px; display:flex; flex-direction:column; gap:4px;" onclick="openEventModal('${ev.id}')">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <div>
-              <span class="type-pill ${info.pillCls}">${info.type}</span>
-              <span style="font-size:11px; opacity:0.85;">${esc(info.detailMeta)}</span>
-            </div>
-            ${isAdmin ? `<button class="btn btn-xs" onclick="event.stopPropagation(); quickCopyEvent('${ev.id}')">복사</button>` : ''}
-          </div>
-          <strong style="font-size:12.5px;">${esc(info.detailTitle)}</strong>
-          ${(ev.mainType === "행사" && ev.memo) ? `<div style="font-size:11.5px; opacity:0.85;">${esc(ev.memo)}</div>` : ''}
-          ${hasFile ? `
-            <div style="margin-top:3px; display:flex; align-items:center; justify-content:space-between; gap:6px; background:rgba(255,255,255,0.75); padding:5px 8px; border-radius:5px; border:1px solid rgba(0,0,0,0.08);">
-              <span style="font-size:11px; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(ev.attachment.name)}</span>
-              <button type="button" class="btn btn-primary btn-xs" onclick="event.stopPropagation(); previewEventAttachment('${ev.id}')">미리보기</button>
-            </div>` : ''}
-        </div>`;
-    }).join("") || `<div class="empty-text" style="padding:18px 0; text-align:center;">등록된 내역이 없습니다.</div>`;
   }
 
   /* 캘린더 모달 대분류 전환 & 첨부파일 처리 */
@@ -1873,7 +1798,6 @@
     const ev = id ? state.events.find(x => x.id === id) : null;
     const mType = ev ? (ev.mainType || "행사") : defaultMainType;
 
-    // 교사 자동완성 목록 채우기
     const dl = document.getElementById("teacherDataList");
     if (dl) dl.innerHTML = state.teachers.map(t => `<option value="${esc(t)}">`).join("");
 
@@ -1883,8 +1807,7 @@
 
     setEventModalType(mType);
 
-    // 행사 필드 초기화
-    document.getElementById("evCategory").value = (ev && mType === "행사") ? (ev.category || "예배/절기") : "예배/절기";
+    // 행사 필드 초기화 (행사 분류 없음)
     document.getElementById("evTime").value = (ev && mType === "행사") ? (ev.time || "") : "";
     document.getElementById("evTitle").value = (ev && mType === "행사") ? (ev.title || "") : "";
     document.getElementById("evMemo").value = (ev && mType === "행사") ? (ev.memo || "") : "";
@@ -1905,7 +1828,7 @@
 
     // 뷰어 모드 잠금 처리
     document.querySelectorAll("#evMainTypeSeg button").forEach(b => b.disabled = !isAdmin);
-    ["evDate","evCategory","evTime","evTitle","evMemo","evSchedTitle","evSchedTime","evDutyPerson","evDutyNote"].forEach(f => {
+    ["evDate","evTime","evTitle","evMemo","evSchedTitle","evSchedTime","evDutyPerson","evDutyNote"].forEach(f => {
       document.getElementById(f).disabled = !isAdmin;
     });
     document.getElementById("evSaveBtn").style.display = isAdmin ? "inline-flex" : "none";
@@ -1928,7 +1851,6 @@
         id: id || "ev_" + Date.now(),
         mainType: "행사",
         date,
-        category: document.getElementById("evCategory").value,
         time: document.getElementById("evTime").value.trim(),
         title,
         memo: document.getElementById("evMemo").value.trim(),
@@ -2022,7 +1944,9 @@
 
     const renderExecNode = (c, isLeader) => `
       <div class="org-exec-node ${isLeader ? 'leader' : ''}">
-        <div class="node-head">${esc(c.name)}</div>
+        <div class="node-head">
+          <span class="${isAdmin ? 'org-editable-name' : ''}" ${isAdmin ? `title="클릭하여 이름 수정" onclick="renameClass('${c.id}')"` : ''}>${esc(c.name)}</span>
+        </div>
         <div class="node-body">
           ${c.teachers.length ? c.teachers.map(t => `<span>${esc(t)}</span>`).join(", ") : `<span class="empty-text">미배정</span>`}
           ${isAdmin ? `<button class="btn btn-xs" onclick="openAssignModal('${c.id}')">편집</button>` : ''}
@@ -2034,7 +1958,7 @@
       return `
         <div class="org-class-card">
           <div class="org-class-card-head ${headCls}">
-            <span>${esc(c.name)}</span>
+            <span class="${isAdmin ? 'org-editable-name' : ''}" ${isAdmin ? `title="클릭하여 분반 이름 수정" onclick="renameClass('${c.id}')"` : ''}>${esc(c.name)}</span>
             <span class="cnt-pill">교사 ${c.teachers.length} · 학생 ${sts.length}</span>
           </div>
           <div class="org-class-section">
@@ -2202,7 +2126,7 @@
     openModal("imgPreviewModal");
   }
 
-  /* ================= TAB 3: 교사 명단 ================= */
+  /* ================= TAB 3: 교사 명단 & 분반 이름 수정 ================= */
   function getTeacherAssignedCount(name) { return state.classes.filter(c => c.teachers.includes(name)).length; }
   function setTeacherFilter(f, btn) {
     teacherFilter = f;
@@ -2244,6 +2168,20 @@
   function clearSelectedTeacher() { selectedTeacher = null; document.getElementById("selectedTeacherBanner").style.display = "none"; renderTeachers(); }
   function onTeacherDragStart(e, name) { if (isAdmin) e.dataTransfer.setData("text/plain", name); }
 
+  function renameClass(classId) {
+    if (!isAdmin) return;
+    const cls = getClassById(classId);
+    if (!cls) return;
+    const next = prompt("수정할 분반(또는 직책) 이름을 입력하세요:", cls.name);
+    if (!next || !next.trim()) return;
+    const trimmed = next.trim();
+    if (trimmed === cls.name) return;
+    cls.name = trimmed;
+    saveState();
+    renderAll();
+    showToast(`'${trimmed}'(으)로 이름이 수정되었습니다.`);
+  }
+
   function renderClasses() {
     document.getElementById("classContainer").innerHTML = ["임원/행정", "유치부", "초등부"].map(dept => {
       const items = state.classes.filter(c => c.dept === dept);
@@ -2257,8 +2195,15 @@
                    ondragleave="this.classList.remove('drag-over');"
                    ondrop="onClassDrop(event, '${c.id}', this)" onclick="onClassCardClick('${c.id}')">
                 <div class="class-header">
-                  <span>${esc(c.name)} ${dept !== "임원/행정" ? `<small style="color:var(--muted);font-weight:500;">(학생 ${getClassStudents(c.id).length})</small>` : ""}</span>
-                  ${isAdmin ? `<button class="btn btn-xs" onclick="event.stopPropagation(); openAssignModal('${c.id}')">+ 교사</button>` : ''}
+                  <span style="display:inline-flex;align-items:center;gap:4px;min-width:0;">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.name)}</span>
+                    ${dept !== "임원/행정" ? `<small style="color:var(--muted);font-weight:500;">(${getClassStudents(c.id).length})</small>` : ""}
+                  </span>
+                  ${isAdmin ? `
+                    <span style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;">
+                      <button class="btn btn-xs" onclick="event.stopPropagation(); renameClass('${c.id}')" title="분반 이름 수정">이름수정</button>
+                      <button class="btn btn-xs" onclick="event.stopPropagation(); openAssignModal('${c.id}')">+ 교사</button>
+                    </span>` : ''}
                 </div>
                 <div class="assigned-tags">
                   ${c.teachers.length ? c.teachers.map(t => `<span class="assigned-tag">${esc(t)}${isAdmin ? `<button onclick="event.stopPropagation(); unassignTeacher('${c.id}','${esc(t)}')">×</button>` : ''}</span>`).join("") : `<span class="empty-text">미배정</span>`}
@@ -2397,7 +2342,6 @@
       <div class="stat-card"><span class="stat-label">초등부</span><span class="stat-val">${elemCnt}명</span></div>
       <div class="stat-card"><span class="stat-label">유치부</span><span class="stat-val">${kinderCnt}명</span></div>`;
 
-    // 학년별 인원수 집계 및 표기
     const standardGrades = ["유치부 5세", "유치부 6세", "유치부 7세", "초1", "초2", "초3", "초4", "초5", "초6"];
     const gradeCounts = {};
     standardGrades.forEach(g => gradeCounts[g] = 0);
@@ -2674,7 +2618,7 @@
   Object.assign(window, {
     handleAuthAction, submitAdminLogin, openCloudModal, forcePushToFirestore, reconnectFirestore, switchTab, closeModal,
     setOrgDeptFilter, editOrgTitle, renderOrgChart, copyKakaoNotice, exportOrgPNG,
-    openAddTeacherModal, openAddClassModal, clearSelectedTeacher, renderTeachers, setTeacherFilter,
+    openAddTeacherModal, openAddClassModal, renameClass, clearSelectedTeacher, renderTeachers, setTeacherFilter,
     onTeacherDragStart, onTeacherClick, removeTeacher, onClassDrop, onClassCardClick,
     openAssignModal, unassignTeacher, saveAssignChecklist,
     openAssignStudentModal, renderAssignStudentChecklist, saveAssignStudentChecklist,
