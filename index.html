@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>동탄교회 유초등부</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
       --primary: #0f172a;
@@ -174,7 +175,7 @@
       .headcount-pill { padding: 3px 8px; font-size: 11px; gap: 5px; }
       main { padding: 14px 12px 86px; }
       .mobile-bottom-nav {
-        display: grid; grid-template-columns: repeat(5, 1fr);
+        display: grid; grid-template-columns: repeat(6, 1fr);
         position: fixed; bottom: 0; left: 0; right: 0;
         background: #ffffff; border-top: 1px solid var(--border);
         box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
@@ -184,7 +185,7 @@
       .m-nav-btn {
         border: none; background: none; padding: 4px 2px;
         display: flex; flex-direction: column; align-items: center; gap: 3px;
-        font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer;
+        font-size: 10.5px; font-weight: 600; color: var(--muted); cursor: pointer;
       }
       .m-nav-btn.active { color: var(--primary); font-weight: 700; }
       .m-nav-btn svg.icon { width: 18px; height: 18px; }
@@ -298,7 +299,7 @@
     }
     .cal-grid-header, .cal-week {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: 2.5fr 0.72fr 0.72fr 0.72fr 0.72fr 1fr 1fr;
       min-width: 780px;
     }
     .cal-grid-body { min-width: 780px; }
@@ -576,6 +577,69 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
 
+    /* ================= TAB 6: 기능 ================= */
+    .duty-board { max-width: 1000px; margin: 0 auto; }
+    .duty-board-head { text-align: center; margin-bottom: 16px; }
+    .duty-board-head h3 { font-size: 19px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+    .duty-board-head p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+
+    .duty-month-section {
+      background: var(--surface); border: 1px solid var(--border);
+      margin-bottom: 16px; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm);
+    }
+    .duty-month-label {
+      background: #2563eb; color: #fff; padding: 13px 18px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; user-select: none;
+    }
+    .duty-month-label::after { content: '▼'; font-size: 12px; transition: transform 0.25s; }
+    .duty-month-section.collapsed .duty-month-label::after { transform: rotate(-90deg); }
+    .duty-month-section.collapsed .duty-month-content { display: none; }
+    .duty-month-content { padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+
+    .duty-week-card {
+      border: 1px solid var(--border); border-radius: 10px; background: #fff; overflow: hidden;
+    }
+    .duty-week-card.highlight {
+      border: 2.5px solid #f59e0b; background: #fffdf5;
+    }
+    .duty-week-header { padding: 14px 16px; cursor: pointer; transition: background 0.15s; }
+    .duty-week-header:hover { background: rgba(15, 23, 42, 0.02); }
+    .duty-week-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+    .duty-week-date { color: var(--accent); font-size: 12.5px; font-weight: 700; }
+    .duty-week-title { font-size: 15.5px; font-weight: 800; color: var(--text); }
+    .duty-title-verse { font-size: 12.5px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+    .duty-info-row { display: flex; gap: 8px; margin-top: 5px; font-size: 13px; align-items: baseline; }
+    .duty-info-label { width: 62px; color: var(--muted); font-weight: 700; flex-shrink: 0; font-size: 12px; }
+    .duty-info-content { flex-grow: 1; font-weight: 500; color: var(--text); word-break: break-word; }
+    .duty-link { color: var(--accent); text-decoration: underline; font-weight: 700; margin-left: 4px; }
+
+    .duty-week-detail { padding: 0 12px 14px; overflow-x: auto; }
+    .duty-detail-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 6px; min-width: 440px; }
+    .duty-detail-table td {
+      border: 1px solid #e2e8f0; padding: 10px 4px; text-align: center;
+      font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .duty-role-header td { background: #f8fafc; font-weight: 700; font-size: 12px; color: var(--text-sub); padding: 8px 2px; }
+    .duty-role-cell { font-weight: 700; background: #ffffff; color: var(--text); }
+    .duty-ban-0 { background: #fef3c7 !important; color: #b45309 !important; font-weight: 800; }
+    .duty-ban-1 { background: #ecfdf5 !important; color: #15803d !important; font-weight: 800; }
+    .duty-ban-2 { background: #eff6ff !important; color: #1d4ed8 !important; font-weight: 800; }
+    mark.duty-mark { background: #ea580c; color: #fff; border-radius: 3px; padding: 0 3px; }
+
+    .duty-form-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    .duty-form-table th, .duty-form-table td { border: 1px solid var(--border); padding: 6px; text-align: center; white-space: nowrap; }
+    .duty-form-table th { background: #f8fafc; font-size: 12px; color: var(--text-sub); }
+    .duty-form-table input { width: 100%; min-width: 66px; padding: 5px 6px; font-size: 12.5px; text-align: center; }
+
+    @media (max-width: 540px) {
+      .duty-detail-table { min-width: 0; }
+      .duty-detail-table td { font-size: 11.5px; padding: 8px 1px; }
+      .duty-role-header td { font-size: 10.5px; }
+      .duty-week-header { padding: 12px; }
+      .duty-week-title { font-size: 14px; }
+    }
+
     /* ================= MODAL ================= */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
     .modal-backdrop.open { display: flex; }
@@ -695,6 +759,13 @@
         </span>
         <span class="pc-nav-count" id="navCntLessons">0과</span>
       </button>
+      <button class="pc-nav-item" data-tab="duties" onclick="switchTab('duties')">
+        <span class="nav-left">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          기능
+        </span>
+        <span class="pc-nav-count" id="navCntDuties">0주</span>
+      </button>
     </div>
 
     <div class="pc-sidebar-footer">
@@ -712,7 +783,7 @@
         <div class="mobile-mark">초</div>
         <div>
           <h2 id="currentPageTitle">월별 캘린더</h2>
-          <div class="page-desc" id="currentPageDesc">행사 · 일정 · 기능 · 봉사를 관리하고 기간 일정과 첨부파일을 지원합니다.</div>
+          <div class="page-desc" id="currentPageDesc">행사/일정 · 봉사를 관리하고 기간 일정과 첨부파일을 지원합니다.</div>
         </div>
       </div>
       <div class="header-controls">
@@ -738,18 +809,14 @@
             <button class="btn btn-sm" onclick="goToday()">오늘</button>
             <div class="segment">
               <button class="active" onclick="setCalTypeFilter('all', this)">전체</button>
-              <button onclick="setCalTypeFilter('행사', this)">행사</button>
-              <button onclick="setCalTypeFilter('일정', this)">일정</button>
-              <button onclick="setCalTypeFilter('기능', this)">기능</button>
+              <button onclick="setCalTypeFilter('행사', this)">행사/일정</button>
               <button onclick="setCalTypeFilter('봉사', this)">봉사</button>
             </div>
           </div>
           <div class="toolbar-group">
             <span class="desktop-only" style="font-size:12px; color:var(--muted);">기간 일정은 이어진 막대로 표시 · 드래그 이동 / Alt+드래그 복사</span>
             <div class="toolbar-group admin-only">
-              <button class="btn btn-primary btn-sm" onclick="openEventModal(null, selectedCalDate, '행사')">+ 행사</button>
-              <button class="btn btn-sm" onclick="openEventModal(null, selectedCalDate, '일정')">+ 일정</button>
-              <button class="btn btn-sm" onclick="openEventModal(null, selectedCalDate, '기능')">+ 기능</button>
+              <button class="btn btn-primary btn-sm" onclick="openEventModal(null, selectedCalDate, '행사')">+ 행사/일정</button>
               <button class="btn btn-sm" onclick="openEventModal(null, selectedCalDate, '봉사')">+ 봉사</button>
             </div>
           </div>
@@ -917,8 +984,8 @@
           <table>
             <thead>
               <tr>
-                <th>날짜 (주일)</th><th>주차/과</th><th>공과 제목</th><th>암송</th>
-                <th>찬양</th><th>비고</th><th class="admin-only">관리</th>
+                <th>날짜 (주일)</th><th>주차/과</th><th>공과 제목</th><th>성경 본문</th>
+                <th>핵심 말씀</th><th>준비물/비고</th><th>구분</th><th class="admin-only">관리</th>
               </tr>
             </thead>
             <tbody id="lessonTableBody"></tbody>
@@ -926,11 +993,35 @@
         </div>
         <div id="lessonMobileCards" class="mobile-cards"></div>
       </section>
+
+      <!-- ==================== TAB 6: 기능 ==================== -->
+      <section id="tab-duties" class="tab-panel">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button class="btn btn-sm" onclick="toggleAllDutyMonths()">모두 펼치기/접기</button>
+            <input type="text" id="dutySearchName" placeholder="선생님 이름 검색..." style="width:150px;" onkeydown="if(event.key==='Enter') searchDutyName()" />
+            <button class="btn btn-sm" onclick="searchDutyName()">검색</button>
+            <button class="btn btn-sm" id="dutySearchResetBtn" style="display:none;" onclick="clearDutySearch()">초기화</button>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-sm" onclick="exportDutiesImage()">PNG 캡처</button>
+            <button class="btn btn-primary btn-sm admin-only" onclick="openDutyModal()">+ 기능 주간 등록</button>
+          </div>
+        </div>
+
+        <div id="dutyCaptureArea" class="duty-board">
+          <div class="duty-board-head">
+            <h3 id="dutyBoardTitle">2026 유초등부 기능</h3>
+            <p>※ 담당 불가 시 미리 말씀해주세요</p>
+          </div>
+          <div id="dutyRenderArea"></div>
+        </div>
+      </section>
     </main>
   </div>
 </div>
 
-<!-- ================= 모바일 하단 5탭 바 ================= -->
+<!-- ================= 모바일 하단 6탭 바 ================= -->
 <nav class="mobile-bottom-nav">
   <button class="m-nav-btn active" data-tab="calendar" onclick="switchTab('calendar')">
     <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -951,6 +1042,10 @@
   <button class="m-nav-btn" data-tab="lessons" onclick="switchTab('lessons')">
     <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
     <span>공과</span>
+  </button>
+  <button class="m-nav-btn" data-tab="duties" onclick="switchTab('duties')">
+    <svg class="icon" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    <span>기능</span>
   </button>
 </nav>
 
@@ -986,10 +1081,8 @@
 
     <div class="form-row">
       <label>대분류 *</label>
-      <div class="segment" id="evMainTypeSeg" style="width:100%; display:grid; grid-template-columns:repeat(4,1fr);">
-        <button type="button" data-mtype="행사" class="active" onclick="setEventModalType('행사')">행사</button>
-        <button type="button" data-mtype="일정" onclick="setEventModalType('일정')">일정</button>
-        <button type="button" data-mtype="기능" onclick="setEventModalType('기능')">기능</button>
+      <div class="segment" id="evMainTypeSeg" style="width:100%; display:grid; grid-template-columns:repeat(2,1fr);">
+        <button type="button" data-mtype="행사" class="active" onclick="setEventModalType('행사')">행사/일정</button>
         <button type="button" data-mtype="봉사" onclick="setEventModalType('봉사')">봉사</button>
       </div>
     </div>
@@ -1013,12 +1106,12 @@
       <button type="button" class="btn btn-xs" onclick="setEventRangeDays(6)">1주일</button>
     </div>
 
-    <!-- ① 행사 -->
+    <!-- ① 행사/일정 -->
     <div id="evFieldsEvent">
       <div class="form-grid-2">
         <div class="form-row">
-          <label>행사 제목 *</label>
-          <input type="text" id="evTitle" placeholder="예: 주일예배 / 여름성경학교" />
+          <label>제목 *</label>
+          <input type="text" id="evTitle" placeholder="예: 주일예배 / 여름성경학교 / 교사 기도회" />
         </div>
         <div class="form-row">
           <label>시간</label>
@@ -1038,53 +1131,7 @@
       </div>
     </div>
 
-    <!-- ② 일정 -->
-    <div id="evFieldsSchedule" style="display:none;">
-      <div class="form-grid-2">
-        <div class="form-row">
-          <label>일정 제목 *</label>
-          <input type="text" id="evSchedTitle" placeholder="예: 교사 기도회 / 수련회" />
-        </div>
-        <div class="form-row">
-          <label>시간</label>
-          <input type="text" id="evSchedTime" placeholder="예: 09:30" />
-        </div>
-      </div>
-    </div>
-
-    <!-- ③ 기능 -->
-    <div id="evFieldsDuty" style="display:none;">
-      <div class="form-row">
-        <label>부서 / 학년 *</label>
-        <div class="pill-select-group" id="dutyDeptPills">
-          <button type="button" class="pill-radio active" data-val="유치" onclick="selectDutyPill('dutyDeptPills', this)">유치</button>
-          <button type="button" class="pill-radio" data-val="초1" onclick="selectDutyPill('dutyDeptPills', this)">초1</button>
-          <button type="button" class="pill-radio" data-val="초2" onclick="selectDutyPill('dutyDeptPills', this)">초2</button>
-        </div>
-      </div>
-      <div class="form-row">
-        <label>기능 항목 *</label>
-        <div class="pill-select-group" id="dutyRolePills">
-          <button type="button" class="pill-radio active" data-val="반주" onclick="selectDutyPill('dutyRolePills', this)">반주</button>
-          <button type="button" class="pill-radio" data-val="찬양" onclick="selectDutyPill('dutyRolePills', this)">찬양</button>
-          <button type="button" class="pill-radio" data-val="찬율" onclick="selectDutyPill('dutyRolePills', this)">찬율</button>
-          <button type="button" class="pill-radio" data-val="손유희" onclick="selectDutyPill('dutyRolePills', this)">손유희</button>
-        </div>
-      </div>
-      <div class="form-grid-2">
-        <div class="form-row">
-          <label>담당자 *</label>
-          <input type="text" id="evDutyPerson" list="teacherDataList" placeholder="이름 선택 또는 입력" />
-          <datalist id="teacherDataList"></datalist>
-        </div>
-        <div class="form-row">
-          <label>비고 (곡명 등)</label>
-          <input type="text" id="evDutyNote" placeholder="선택 입력" />
-        </div>
-      </div>
-    </div>
-
-    <!-- ④ 봉사: 선생님만 선택 -->
+    <!-- ② 봉사: 선생님만 선택 -->
     <div id="evFieldsVolunteer" style="display:none;">
       <div class="form-row">
         <label>봉사 선생님 선택 * <span id="volCount" style="color:var(--accent);"></span></label>
@@ -1191,6 +1238,103 @@
   </div>
 </div>
 
+<!-- 기능 주간 등록/수정 모달 -->
+<div id="dutyModal" class="modal-backdrop">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <h3 id="dutyModalTitle">기능 주간 등록</h3>
+      <button class="btn btn-xs" onclick="closeModal('dutyModal')">닫기</button>
+    </div>
+    <input type="hidden" id="dtId" />
+    <datalist id="teacherDataList"></datalist>
+
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>날짜 (주일) *</label>
+        <div style="display:flex; gap:6px;">
+          <input type="date" id="dtDate" style="flex:1;" />
+          <button type="button" class="btn btn-xs" onclick="fillDutyFromLesson()" title="같은 날짜의 주별 공과 제목/말씀 불러오기">공과 불러오기</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>성경 말씀 (괄호 표기)</label>
+        <input type="text" id="dtVerse" placeholder="예: 누가복음 2:1-14" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>제목 *</label>
+      <input type="text" id="dtTitle" placeholder="예: 예수님이 오셨어요" />
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>🎵 찬양 곡명</label>
+        <input type="text" id="dtPraiseTitle" placeholder="예: 기쁘다 구주 오셨네" />
+      </div>
+      <div class="form-row">
+        <label>🔗 찬양 LINK (URL)</label>
+        <input type="text" id="dtPraiseLink" placeholder="https://youtu.be/..." />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>📖 암송말씀</label>
+      <input type="text" id="dtMemoryVerse" placeholder="암송 구절 입력" />
+    </div>
+
+    <div class="form-row">
+      <label>반별 기능 담당자 (선생님 이름 선택 또는 직접 입력)</label>
+      <div style="overflow-x:auto;">
+        <table class="duty-form-table">
+          <thead>
+            <tr>
+              <th>구분</th><th>📚공과</th><th>🎹반주</th><th>🎤찬양</th><th>💃찬율</th><th>📜암송</th><th>🙌손유희</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="duty-ban-0">유치</td>
+              <td><input type="text" id="dt0_공과" list="teacherDataList" /></td>
+              <td><input type="text" id="dt0_반주" list="teacherDataList" /></td>
+              <td><input type="text" id="dt0_찬양" list="teacherDataList" /></td>
+              <td><input type="text" id="dt0_찬율" list="teacherDataList" /></td>
+              <td><input type="text" id="dt0_암송" list="teacherDataList" /></td>
+              <td><input type="text" id="dt0_손유희" list="teacherDataList" /></td>
+            </tr>
+            <tr>
+              <td class="duty-ban-1">1반</td>
+              <td><input type="text" id="dt1_공과" list="teacherDataList" /></td>
+              <td><input type="text" id="dt1_반주" list="teacherDataList" /></td>
+              <td><input type="text" id="dt1_찬양" list="teacherDataList" /></td>
+              <td><input type="text" id="dt1_찬율" list="teacherDataList" /></td>
+              <td><input type="text" id="dt1_암송" list="teacherDataList" /></td>
+              <td><input type="text" id="dt1_손유희" list="teacherDataList" /></td>
+            </tr>
+            <tr>
+              <td class="duty-ban-2">2반</td>
+              <td><input type="text" id="dt2_공과" list="teacherDataList" /></td>
+              <td><input type="text" id="dt2_반주" list="teacherDataList" /></td>
+              <td><input type="text" id="dt2_찬양" list="teacherDataList" /></td>
+              <td><input type="text" id="dt2_찬율" list="teacherDataList" /></td>
+              <td><input type="text" id="dt2_암송" list="teacherDataList" /></td>
+              <td><input type="text" id="dt2_손유희" list="teacherDataList" /></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-footer" style="justify-content:space-between;">
+      <button id="dtDeleteBtn" class="btn btn-danger-outline btn-sm" style="display:none;" onclick="deleteDuty()">삭제</button>
+      <div style="display:flex; gap:6px;">
+        <button class="btn" onclick="closeModal('dutyModal')">취소</button>
+        <button class="btn btn-primary" onclick="saveDuty()">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="cloudModal" class="modal-backdrop">
   <div class="modal">
     <div class="modal-header"><h3>클라우드 & 접속 상태</h3><button class="btn btn-xs" onclick="closeModal('cloudModal')">닫기</button></div>
@@ -1282,7 +1426,8 @@
     classes: JSON.parse(JSON.stringify(INITIAL_CLASSES)),
     students: [],
     events: [],
-    lessons: []
+    lessons: [],
+    duties: []
   };
 
   let isAdmin = false;
@@ -1307,11 +1452,12 @@
   let fbApp = null, fbAuth = null, fbDb = null, unsubMain = null, isCloudReady = false;
 
   const TAB_META = {
-    calendar: { title: "월별 캘린더", desc: "행사 · 일정 · 기능 · 봉사를 관리하고 기간 일정과 첨부파일을 지원합니다." },
+    calendar: { title: "월별 캘린더", desc: "행사/일정 · 봉사를 관리하고 기간 일정과 첨부파일을 지원합니다." },
     org:      { title: "통합 조직도", desc: "분반별 담당 교사와 소속 학생 현황을 한눈에 확인합니다." },
     teachers: { title: "교사 명단 및 분반 매칭", desc: "분반별 / 교사별로 담당 교사를 매칭하고 분반을 추가 · 수정 · 삭제합니다." },
     students: { title: "학생 정보 관리", desc: "생년월일 기준 학년 자동 계산, 학년별 인원 현황, 분반 배정 및 연락처를 관리합니다." },
-    lessons:  { title: "주별 공과", desc: "주일 공과 목록을 조회하고 엑셀 파일로 일괄 등록합니다." }
+    lessons:  { title: "주별 공과", desc: "주일 공과 목록을 조회하고 엑셀 파일로 일괄 등록합니다." },
+    duties:   { title: "유초등부 기능", desc: "월별·주별 유치/1반/2반 공과·반주·찬양·찬율·암송·손유희 담당을 관리합니다." }
   };
 
   function esc(str) {
@@ -1374,10 +1520,11 @@
     state.students.forEach(s => { if (typeof s.classId === "undefined") s.classId = ""; });
     if (!Array.isArray(state.events)) state.events = [];
     state.events.forEach(ev => {
-      if (!ev.mainType) ev.mainType = "행사";
+      if (!ev.mainType || ev.mainType === "일정") ev.mainType = "행사";
       if (ev.endDate && ev.endDate <= ev.date) ev.endDate = "";
     });
     if (!Array.isArray(state.lessons)) state.lessons = [];
+    if (!Array.isArray(state.duties)) state.duties = [];
     applyAscendingSort();
   }
 
@@ -1584,11 +1731,14 @@
       hcEl.innerHTML = `<span>총 교사 <strong>${tCnt}</strong>명</span><span class="headcount-sep">|</span><span>총 학생 <strong>${sCnt}</strong>명</span>`;
     }
 
-    document.getElementById("navCntEvents").textContent = `${state.events.length}건`;
+    const calEvCnt = state.events.filter(ev => ev.mainType !== "기능").length;
+    document.getElementById("navCntEvents").textContent = `${calEvCnt}건`;
     document.getElementById("navCntOrg").textContent = `${getStudentClasses().length}반`;
     document.getElementById("navCntTeachers").textContent = `${tCnt}명`;
     document.getElementById("navCntStudents").textContent = `${sCnt}명`;
     document.getElementById("navCntLessons").textContent = `${state.lessons.length}과`;
+    const dutyEl = document.getElementById("navCntDuties");
+    if (dutyEl) dutyEl.textContent = `${state.duties.length}주`;
   }
 
   function renderAll() {
@@ -1601,6 +1751,7 @@
     renderClasses();
     renderStudents();
     renderLessons();
+    renderDuties();
   }
 
   function populateClassDropdowns() {
@@ -1653,22 +1804,12 @@
 
   function getEventDisplayInfo(ev) {
     const mType = ev.mainType || "행사";
-    if (mType === "일정") {
-      const timeStr = ev.time ? `${ev.time} ` : "";
-      return { type: "일정", cls: "ev-type-schedule", pillCls: "tp-schedule", shortText: `${timeStr}${ev.title}` };
-    }
     if (mType === "봉사") {
       const names = (ev.volunteers && ev.volunteers.length) ? ev.volunteers.join(", ") : (ev.title || "");
       return { type: "봉사", cls: "ev-type-volunteer", pillCls: "tp-volunteer", shortText: names };
     }
-    if (mType === "기능") {
-      const dept = ev.dutyDept || "유치";
-      const role = ev.dutyRole || "반주";
-      const person = ev.dutyPerson || ev.title || "";
-      return { type: "기능", cls: "ev-type-duty", pillCls: "tp-duty", shortText: `[${dept}] ${role}: ${person}` };
-    }
     const timeStr = ev.time ? `${ev.time} ` : "";
-    return { type: "행사", cls: "ev-type-event", pillCls: "tp-event", shortText: `${timeStr}${ev.title}` };
+    return { type: "일정", cls: "ev-type-event", pillCls: "tp-event", shortText: `${timeStr}${ev.title}` };
   }
 
   function getAttachmentExtBadge(att) {
@@ -1693,7 +1834,11 @@
     const first = new Date(calYear, calMonth, 1);
     const gridStart = toDateStr(new Date(calYear, calMonth, 1 - first.getDay()));
     const todayStr = toDateStr(new Date());
-    const visible = state.events.filter(ev => calTypeFilter === "all" || (ev.mainType || "행사") === calTypeFilter);
+    const visible = state.events.filter(ev => {
+      const t = ev.mainType || "행사";
+      if (t === "기능") return false;
+      return calTypeFilter === "all" || t === calTypeFilter;
+    });
     let html = "";
 
     for (let w = 0; w < 6; w++) {
@@ -1802,14 +1947,12 @@
   }
 
   function setEventModalType(type) {
-    modalMainType = type;
+    modalMainType = (type === "봉사") ? "봉사" : "행사";
     document.querySelectorAll("#evMainTypeSeg button").forEach(b => {
-      b.classList.toggle("active", b.dataset.mtype === type);
+      b.classList.toggle("active", b.dataset.mtype === modalMainType);
     });
-    document.getElementById("evFieldsEvent").style.display = (type === "행사") ? "block" : "none";
-    document.getElementById("evFieldsSchedule").style.display = (type === "일정") ? "block" : "none";
-    document.getElementById("evFieldsDuty").style.display = (type === "기능") ? "block" : "none";
-    document.getElementById("evFieldsVolunteer").style.display = (type === "봉사") ? "block" : "none";
+    document.getElementById("evFieldsEvent").style.display = (modalMainType === "행사") ? "block" : "none";
+    document.getElementById("evFieldsVolunteer").style.display = (modalMainType === "봉사") ? "block" : "none";
   }
 
   function toggleVolunteerPill(btn) {
@@ -2055,10 +2198,8 @@
 
   function openEventModal(id = null, defaultDate = "", defaultMainType = "행사") {
     const ev = id ? state.events.find(x => x.id === id) : null;
-    const mType = ev ? (ev.mainType || "행사") : defaultMainType;
-
-    const dl = document.getElementById("teacherDataList");
-    if (dl) dl.innerHTML = [...state.teachers].sort(sortKo).map(t => `<option value="${esc(t)}">`).join("");
+    const rawType = ev ? (ev.mainType || "행사") : defaultMainType;
+    const mType = (rawType === "봉사") ? "봉사" : "행사";
 
     document.getElementById("eventModalTitle").textContent = ev ? (isAdmin ? "캘린더 항목 수정" : "캘린더 항목 상세") : "캘린더 등록";
     document.getElementById("evId").value = ev ? ev.id : "";
@@ -2076,14 +2217,6 @@
     if (fi) { fi.value = ""; fi.style.display = isAdmin ? "block" : "none"; }
     renderEventAttachmentStatus();
 
-    document.getElementById("evSchedTitle").value = (ev && mType === "일정") ? (ev.title || "") : "";
-    document.getElementById("evSchedTime").value = (ev && mType === "일정") ? (ev.time || "") : "";
-
-    setActiveDutyPill("dutyDeptPills", (ev && mType === "기능") ? (ev.dutyDept || "유치") : "유치");
-    setActiveDutyPill("dutyRolePills", (ev && mType === "기능") ? (ev.dutyRole || "반주") : "반주");
-    document.getElementById("evDutyPerson").value = (ev && mType === "기능") ? (ev.dutyPerson || "") : "";
-    document.getElementById("evDutyNote").value = (ev && mType === "기능") ? (ev.memo || "") : "";
-
     const volSel = (ev && mType === "봉사") ? (ev.volunteers || []) : [];
     const volNames = [...new Set([...state.teachers, ...volSel])].sort(sortKo);
     document.getElementById("volunteerPills").innerHTML = volNames.map(t =>
@@ -2092,7 +2225,7 @@
     updateVolCount();
 
     document.querySelectorAll("#evMainTypeSeg button").forEach(b => b.disabled = !isAdmin);
-    ["evDate","evEndDate","evTime","evTitle","evMemo","evSchedTitle","evSchedTime","evDutyPerson","evDutyNote"].forEach(f => {
+    ["evDate","evEndDate","evTime","evTitle","evMemo"].forEach(f => {
       document.getElementById(f).disabled = !isAdmin;
     });
     document.getElementById("evSaveBtn").style.display = isAdmin ? "inline-flex" : "none";
@@ -2111,29 +2244,7 @@
     const id = document.getElementById("evId").value;
 
     let obj = null;
-    if (modalMainType === "행사") {
-      const title = document.getElementById("evTitle").value.trim();
-      if (!title) return alert("행사 제목을 입력하세요.");
-      obj = {
-        id: id || "ev_" + Date.now(),
-        mainType: "행사",
-        date, endDate,
-        time: document.getElementById("evTime").value.trim(),
-        title,
-        memo: document.getElementById("evMemo").value.trim(),
-        attachment: tempEventAttachment || null
-      };
-    } else if (modalMainType === "일정") {
-      const title = document.getElementById("evSchedTitle").value.trim();
-      if (!title) return alert("일정 제목을 입력하세요.");
-      obj = {
-        id: id || "ev_" + Date.now(),
-        mainType: "일정",
-        date, endDate,
-        time: document.getElementById("evSchedTime").value.trim(),
-        title
-      };
-    } else if (modalMainType === "봉사") {
+    if (modalMainType === "봉사") {
       const volunteers = Array.from(document.querySelectorAll("#volunteerPills .pill-radio.active")).map(b => b.dataset.val).sort(sortKo);
       if (!volunteers.length) return alert("봉사할 선생님을 한 명 이상 선택하세요.");
       obj = {
@@ -2144,19 +2255,16 @@
         title: `봉사 - ${volunteers.join(", ")}`
       };
     } else {
-      const dutyDept = getActiveDutyPillVal("dutyDeptPills") || "유치";
-      const dutyRole = getActiveDutyPillVal("dutyRolePills") || "반주";
-      const dutyPerson = document.getElementById("evDutyPerson").value.trim();
-      if (!dutyPerson) return alert("담당자 이름을 입력하세요.");
+      const title = document.getElementById("evTitle").value.trim();
+      if (!title) return alert("제목을 입력하세요.");
       obj = {
         id: id || "ev_" + Date.now(),
-        mainType: "기능",
+        mainType: "행사",
         date, endDate,
-        dutyDept,
-        dutyRole,
-        dutyPerson,
-        title: `${dutyDept} ${dutyRole} - ${dutyPerson}`,
-        memo: document.getElementById("evDutyNote").value.trim()
+        time: document.getElementById("evTime").value.trim(),
+        title,
+        memo: document.getElementById("evMemo").value.trim(),
+        attachment: tempEventAttachment || null
       };
     }
 
@@ -3122,6 +3230,273 @@
     });
   }
 
+  /* ================= TAB 6: 초등부 기능 ================= */
+  const DUTY_ROLES = ["공과", "반주", "찬양", "찬율", "암송", "손유희"];
+  let dutyExpandedMonths = new Set();
+  let dutyExpandedWeeks = new Set();
+  let dutyAutoExpanded = false;
+  let dutySearchTerm = "";
+
+  function linkifyDutyUrl(text) {
+    if (!text || !String(text).trim()) return "";
+    const raw = String(text).trim();
+    if (/^https?:\/\//i.test(raw)) {
+      return `<a href="${esc(raw)}" target="_blank" rel="noopener noreferrer" class="duty-link" onclick="event.stopPropagation();">🔗 Link</a>`;
+    }
+    return esc(raw).replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" class="duty-link" onclick="event.stopPropagation();">🔗 Link</a>');
+  }
+
+  function highlightDutyText(val) {
+    const safe = esc(val || "");
+    if (!dutySearchTerm) return safe;
+    const escapedTerm = dutySearchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return safe.replace(new RegExp(escapedTerm, "g"), m => `<mark class="duty-mark">${m}</mark>`);
+  }
+
+  function renderDuties() {
+    const area = document.getElementById("dutyRenderArea");
+    if (!area) return;
+    const titleEl = document.getElementById("dutyBoardTitle");
+    if (titleEl) titleEl.textContent = `${state.baseYear || new Date().getFullYear()} 유초등부 기능`;
+
+    const sorted = [...state.duties].sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+    if (!sorted.length) {
+      area.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:34px;">등록된 기능 일정이 없습니다.${isAdmin ? " 우측 상단 '+ 기능 주간 등록' 버튼으로 추가하세요." : ""}</div>`;
+      return;
+    }
+
+    const todayStr = toDateStr(new Date());
+    const upcoming = sorted.find(d => (d.date || "") >= todayStr) || sorted[sorted.length - 1];
+    if (!dutyAutoExpanded && upcoming && upcoming.date) {
+      dutyExpandedMonths.add(upcoming.date.slice(0, 7));
+      dutyExpandedWeeks.add(upcoming.id);
+      dutyAutoExpanded = true;
+    }
+
+    const groups = {};
+    sorted.forEach(item => {
+      const key = (item.date || "").slice(0, 7) || "기타";
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(item);
+    });
+
+    area.innerHTML = Object.keys(groups).sort().map(mKey => {
+      const [y, m] = mKey.split("-");
+      const label = (y && m) ? `${y}년 ${parseInt(m, 10)}월` : mKey;
+      const isOpen = dutyExpandedMonths.has(mKey);
+      const weeksHtml = groups[mKey].map(r => {
+        const isHi = upcoming && r.id === upcoming.id;
+        const wOpen = dutyExpandedWeeks.has(r.id);
+        const b0 = r.kinder || {};
+        const b1 = r.ban1 || {};
+        const b2 = r.ban2 || {};
+        return `
+          <div class="duty-week-card ${isHi ? 'highlight' : ''}" id="duty-card-${r.id}">
+            <div class="duty-week-header" onclick="toggleDutyWeek('${r.id}')">
+              <div class="duty-week-top">
+                <span class="duty-week-date">${esc(r.date || "-")}</span>
+                <div class="admin-only" style="gap:4px;">
+                  <button class="btn btn-xs" onclick="event.stopPropagation(); openDutyModal('${r.id}')">수정</button>
+                  <button class="btn btn-danger-outline btn-xs" onclick="event.stopPropagation(); deleteDuty('${r.id}')">삭제</button>
+                </div>
+              </div>
+              <div class="duty-week-title">${esc(r.title || "")}${r.verse ? `<span class="duty-title-verse">(${esc(r.verse)})</span>` : ""}</div>
+              <div class="duty-info-row"><span class="duty-info-label">🎵 찬양</span><span class="duty-info-content">${esc(r.praiseTitle || "-")} ${linkifyDutyUrl(r.praiseLink)}</span></div>
+              <div class="duty-info-row"><span class="duty-info-label">📖 암송</span><span class="duty-info-content">${esc(r.memoryVerse || "-")}</span></div>
+            </div>
+            <div class="duty-week-detail" style="display:${wOpen ? 'block' : 'none'};">
+              <table class="duty-detail-table">
+                <tr class="duty-role-header">
+                  <td style="width:12%">구분</td>
+                  <td style="width:14.5%">📚공과</td><td style="width:14.5%">🎹반주</td>
+                  <td style="width:14.5%">🎤찬양</td><td style="width:14.5%">💃찬율</td>
+                  <td style="width:14.5%">📜암송</td><td style="width:15%">🙌손유희</td>
+                </tr>
+                <tr>
+                  <td class="duty-ban-0">유치</td>
+                  ${DUTY_ROLES.map(role => `<td class="duty-role-cell">${highlightDutyText(b0[role])}</td>`).join("")}
+                </tr>
+                <tr>
+                  <td class="duty-ban-1">1반</td>
+                  ${DUTY_ROLES.map(role => `<td class="duty-role-cell">${highlightDutyText(b1[role])}</td>`).join("")}
+                </tr>
+                <tr>
+                  <td class="duty-ban-2">2반</td>
+                  ${DUTY_ROLES.map(role => `<td class="duty-role-cell">${highlightDutyText(b2[role])}</td>`).join("")}
+                </tr>
+              </table>
+            </div>
+          </div>`;
+      }).join("");
+
+      return `
+        <div class="duty-month-section ${isOpen ? '' : 'collapsed'}" id="duty-sec-${mKey}">
+          <div class="duty-month-label" onclick="toggleDutyMonth('${mKey}')">${label}</div>
+          <div class="duty-month-content">${weeksHtml}</div>
+        </div>`;
+    }).join("");
+  }
+
+  function toggleDutyMonth(mKey) {
+    if (dutyExpandedMonths.has(mKey)) dutyExpandedMonths.delete(mKey);
+    else dutyExpandedMonths.add(mKey);
+    renderDuties();
+  }
+
+  function toggleDutyWeek(id) {
+    if (dutyExpandedWeeks.has(id)) dutyExpandedWeeks.delete(id);
+    else dutyExpandedWeeks.add(id);
+    renderDuties();
+  }
+
+  function toggleAllDutyMonths() {
+    const allMonths = [...new Set(state.duties.map(d => (d.date || "").slice(0, 7) || "기타"))];
+    const anyClosed = allMonths.some(m => !dutyExpandedMonths.has(m));
+    if (anyClosed) {
+      allMonths.forEach(m => dutyExpandedMonths.add(m));
+      state.duties.forEach(d => dutyExpandedWeeks.add(d.id));
+    } else {
+      dutyExpandedMonths.clear();
+      dutyExpandedWeeks.clear();
+    }
+    renderDuties();
+  }
+
+  function searchDutyName() {
+    const q = (document.getElementById("dutySearchName").value || "").trim();
+    if (!q) { clearDutySearch(); return; }
+    dutySearchTerm = q;
+    document.getElementById("dutySearchResetBtn").style.display = "inline-flex";
+    let matchCount = 0;
+    state.duties.forEach(r => {
+      const vals = [
+        ...DUTY_ROLES.map(k => (r.kinder || {})[k] || ""),
+        ...DUTY_ROLES.map(k => (r.ban1 || {})[k] || ""),
+        ...DUTY_ROLES.map(k => (r.ban2 || {})[k] || "")
+      ];
+      if (vals.some(v => v.includes(q))) {
+        matchCount++;
+        dutyExpandedMonths.add((r.date || "").slice(0, 7) || "기타");
+        dutyExpandedWeeks.add(r.id);
+      }
+    });
+    renderDuties();
+    if (!matchCount) {
+      showToast(`'${q}' 선생님의 배정 내역이 없습니다.`);
+    } else {
+      const first = document.querySelector("#dutyRenderArea mark.duty-mark");
+      if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function clearDutySearch() {
+    dutySearchTerm = "";
+    document.getElementById("dutySearchName").value = "";
+    document.getElementById("dutySearchResetBtn").style.display = "none";
+    renderDuties();
+  }
+
+  function openDutyModal(id = null) {
+    if (!isAdmin) return;
+    const dl = document.getElementById("teacherDataList");
+    if (dl) dl.innerHTML = [...state.teachers].sort(sortKo).map(t => `<option value="${esc(t)}">`).join("");
+
+    const item = id ? state.duties.find(x => x.id === id) : null;
+    document.getElementById("dutyModalTitle").textContent = item ? "기능 주간 수정" : "기능 주간 등록";
+    document.getElementById("dtId").value = item ? item.id : "";
+    document.getElementById("dtDate").value = item ? (item.date || "") : toDateStr(new Date());
+    document.getElementById("dtTitle").value = item ? (item.title || "") : "";
+    document.getElementById("dtVerse").value = item ? (item.verse || "") : "";
+    document.getElementById("dtPraiseTitle").value = item ? (item.praiseTitle || "") : "";
+    document.getElementById("dtPraiseLink").value = item ? (item.praiseLink || "") : "";
+    document.getElementById("dtMemoryVerse").value = item ? (item.memoryVerse || "") : "";
+
+    const b0 = (item && item.kinder) || {};
+    const b1 = (item && item.ban1) || {};
+    const b2 = (item && item.ban2) || {};
+    DUTY_ROLES.forEach(role => {
+      document.getElementById(`dt0_${role}`).value = b0[role] || "";
+      document.getElementById(`dt1_${role}`).value = b1[role] || "";
+      document.getElementById(`dt2_${role}`).value = b2[role] || "";
+    });
+    document.getElementById("dtDeleteBtn").style.display = item ? "inline-flex" : "none";
+    openModal("dutyModal");
+  }
+
+  function fillDutyFromLesson() {
+    const dt = document.getElementById("dtDate").value;
+    if (!dt) return alert("먼저 날짜를 선택하세요.");
+    const ls = state.lessons.find(l => l.date === dt);
+    if (!ls) return showToast(`${dt} 날짜에 등록된 주별 공과가 없습니다.`);
+    if (ls.title) document.getElementById("dtTitle").value = ls.title;
+    if (ls.scripture) document.getElementById("dtVerse").value = ls.scripture;
+    if (ls.verse) document.getElementById("dtMemoryVerse").value = ls.verse;
+    showToast("주별 공과 내용을 불러왔습니다.");
+  }
+
+  function saveDuty() {
+    if (!isAdmin) return;
+    const date = document.getElementById("dtDate").value;
+    const title = document.getElementById("dtTitle").value.trim();
+    if (!date) return alert("날짜를 선택하세요.");
+    if (!title) return alert("제목을 입력하세요.");
+    const id = document.getElementById("dtId").value;
+    const kinder = {}, ban1 = {}, ban2 = {};
+    DUTY_ROLES.forEach(role => {
+      kinder[role] = document.getElementById(`dt0_${role}`).value.trim();
+      ban1[role] = document.getElementById(`dt1_${role}`).value.trim();
+      ban2[role] = document.getElementById(`dt2_${role}`).value.trim();
+    });
+    const obj = {
+      id: id || "dt_" + Date.now(),
+      date,
+      title,
+      verse: document.getElementById("dtVerse").value.trim(),
+      praiseTitle: document.getElementById("dtPraiseTitle").value.trim(),
+      praiseLink: document.getElementById("dtPraiseLink").value.trim(),
+      memoryVerse: document.getElementById("dtMemoryVerse").value.trim(),
+      kinder,
+      ban1,
+      ban2
+    };
+    if (id) {
+      const i = state.duties.findIndex(x => x.id === id);
+      if (i >= 0) state.duties[i] = obj;
+    } else {
+      state.duties.push(obj);
+    }
+    dutyExpandedMonths.add(date.slice(0, 7));
+    dutyExpandedWeeks.add(obj.id);
+    saveState();
+    closeModal("dutyModal");
+    renderDuties();
+    showToast("기능 저장 완료");
+  }
+
+  function deleteDuty(idParam) {
+    if (!isAdmin) return;
+    const id = idParam || document.getElementById("dtId").value;
+    if (!id || !confirm("이 주간 기능 일정을 삭제할까요?")) return;
+    state.duties = state.duties.filter(x => x.id !== id);
+    dutyExpandedWeeks.delete(id);
+    saveState();
+    closeModal("dutyModal");
+    renderDuties();
+    showToast("삭제 완료");
+  }
+
+  function exportDutiesImage() {
+    if (!window.html2canvas) return alert("캡처 라이브러리를 불러오지 못했습니다.");
+    const target = document.getElementById("dutyCaptureArea");
+    showToast("이미지를 생성하는 중...");
+    html2canvas(target, { scale: 2, backgroundColor: "#f8fafc" }).then(canvas => {
+      const link = document.createElement("a");
+      link.href = canvas.toDataURL("image/png");
+      link.download = `초등부기능_${toDateStr(new Date())}.png`;
+      link.click();
+    });
+  }
+
   /* ================= 엑셀 & 날짜 유틸 ================= */
   function exportExcel(rows, filename) {
     if (window.XLSX) { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Sheet1"); XLSX.writeFile(wb, filename); }
@@ -3159,7 +3534,9 @@
     setClassHead, updateAssignHeadSelect,
     handleEventFileChange, removeEventAttachment, previewEventAttachment, previewTempAttachment, closeFilePreviewModal,
     cancelPasteMode, onCalDrop, onCalCellClick, onCalEventClick, onEventDragStart, quickCopyEvent, startPasteFromModal, saveEvent, deleteEvent,
-    renderLessons, downloadLessonTemplate, uploadLessonExcel, openLessonModal, saveLesson, deleteLesson
+    renderLessons, downloadLessonTemplate, uploadLessonExcel, openLessonModal, saveLesson, deleteLesson,
+    renderDuties, toggleDutyMonth, toggleDutyWeek, toggleAllDutyMonths, searchDutyName, clearDutySearch,
+    openDutyModal, fillDutyFromLesson, saveDuty, deleteDuty, exportDutiesImage
   });
 </script>
 </body>
