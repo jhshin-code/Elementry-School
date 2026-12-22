@@ -990,7 +990,12 @@
         <div id="nextLessonBanner"></div>
         <div class="toolbar">
           <div class="toolbar-group">
-            <input type="text" id="lessonSearch" placeholder="공과 제목 / 성경본문 / 말씀 검색..." oninput="renderLessons()" />
+            <input type="text" id="lessonSearch" placeholder="공과 제목 / 성경본문 / 찬양 / 암송 검색..." oninput="renderLessons()" />
+            <div class="segment" aria-label="공과 부서 선택">
+              <button type="button" class="active" data-lesson-filter="all" onclick="setLessonDeptFilter('all', this)">전체</button>
+              <button type="button" data-lesson-filter="kinder" onclick="setLessonDeptFilter('kinder', this)">유치부</button>
+              <button type="button" data-lesson-filter="elementary" onclick="setLessonDeptFilter('elementary', this)">초등부</button>
+            </div>
           </div>
           <div class="toolbar-group">
             <button class="btn btn-sm" onclick="downloadLessonTemplate()">공과 엑셀 양식</button>
@@ -1006,8 +1011,7 @@
           <table>
             <thead>
               <tr>
-                <th>날짜 (주일)</th><th>주차/과</th><th>공과 제목</th><th>성경 본문</th>
-                <th>핵심 말씀</th><th>준비물/비고</th><th>구분</th><th class="admin-only">관리</th>
+                <th>날짜 (주일)</th><th>주차/과</th><th>공과 제목</th><th>성경 본문</th><th>찬양</th><th>암송</th><th class="admin-only">관리</th>
               </tr>
             </thead>
             <tbody id="lessonTableBody"></tbody>
@@ -1248,14 +1252,21 @@
   <div class="modal">
     <div class="modal-header"><h3 id="lessonModalTitle">주별 공과 등록</h3><button class="btn btn-xs" onclick="closeModal('lessonModal')">닫기</button></div>
     <input type="hidden" id="lsId" />
+    <div class="form-row">
+      <label>부서 *</label>
+      <div class="duty-dept-switch">
+        <button type="button" class="btn active" id="lessonDeptKinderBtn" onclick="setLessonDept('kinder')">유치부</button>
+        <button type="button" class="btn" id="lessonDeptElementaryBtn" onclick="setLessonDept('elementary')">초등부 (1·2반 공통)</button>
+      </div>
+    </div>
     <div class="form-grid-2">
       <div class="form-row"><label>날짜 (주일) *</label><input type="date" id="lsDate" /></div>
       <div class="form-row"><label>주차 / 과</label><input type="text" id="lsWeek" placeholder="예: 1과" /></div>
     </div>
     <div class="form-row"><label>공과 제목 *</label><input type="text" id="lsTitle" /></div>
     <div class="form-row"><label>성경 본문</label><input type="text" id="lsScripture" /></div>
-    <div class="form-row"><label>핵심 말씀</label><input type="text" id="lsVerse" /></div>
-    <div class="form-row"><label>준비물 / 비고</label><input type="text" id="lsNote" /></div>
+    <div class="form-row"><label>찬양</label><input type="text" id="lsPraise" /></div>
+    <div class="form-row"><label>암송</label><input type="text" id="lsMemory" /></div>
     <div class="modal-footer"><button class="btn" onclick="closeModal('lessonModal')">취소</button><button class="btn btn-primary" onclick="saveLesson()">저장</button></div>
   </div>
 </div>
@@ -1468,7 +1479,7 @@
     org:      { title: "통합 조직도", desc: "분반별 담당 교사와 소속 학생 현황을 한눈에 확인합니다." },
     teachers: { title: "교사 명단 및 분반 매칭", desc: "분반별 / 교사별로 담당 교사를 매칭하고 분반을 추가 · 수정 · 삭제합니다." },
     students: { title: "학생 정보 관리", desc: "생년월일 기준 학년 자동 계산, 학년별 인원 현황, 분반 배정 및 연락처를 관리합니다." },
-    lessons:  { title: "주별 공과", desc: "주일 공과 목록을 조회하고 엑셀 파일로 일괄 등록합니다." },
+    lessons:  { title: "주별 공과", desc: "유치부와 초등부 공과를 따로 등록하고 기능 일정에 자동 반영합니다." },
     duties:   { title: "유초등부 기능", desc: "유치부와 초등부의 주제·찬양·암송을 따로 관리하고, 초등 1·2반은 함께 표시합니다." }
   };
 
@@ -1491,7 +1502,8 @@
 
   window.addEventListener("DOMContentLoaded", () => {
     loadLocalState();
-    ensureDataIntegrity();
+    const seededLessons = ensureDataIntegrity();
+    if (seededLessons) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     document.getElementById("baseYearSelect").value = String(state.baseYear || 2026);
     if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "1") {
       setAdminState(true, false);
@@ -1537,7 +1549,79 @@
     });
     if (!Array.isArray(state.lessons)) state.lessons = [];
     if (!Array.isArray(state.duties)) state.duties = [];
+    const seededLessons = seedInitialLessonTopics();
     applyAscendingSort();
+    return seededLessons;
+  }
+
+  const INITIAL_2027_LESSON_TOPICS = [
+    ["01-03",1,"친구야 안녕","학년을 시작하며"],
+    ["01-10",2,"나는 교회학교가 좋아요","하나님의 말씀, 성경"],
+    ["01-17",3,"보이지 않는 하나님","천지창조"],
+    ["01-24",4,"나를 사랑하시는 하나님","사람의 창조"],
+    ["01-31",5,"성경은 하나님이 보내신 편지","죄를 지은 아담과 하와"],
+    ["02-07",6,"빛을 만드신 하나님","가죽옷을 입혀 주신 하나님"],
+    ["02-14",7,"하늘을 만드신 하나님","가인과 아벨의 제사"],
+    ["02-21",8,"땅에는 나무와 꽃들이 있어요","노아의 방주"],
+    ["02-28",9,"해와 달과 별을 만드신 하나님","무지개와 하나님의 약속"],
+    ["03-07",10,"새를 만드신 하나님","바벨탑"],
+    ["03-14",11,"물고기를 만드신 하나님","하나님을 경외한 욥"],
+    ["03-21",12,"땅에는 동물들이 살아요","아브람을 부르신 하나님"],
+    ["03-28",13,"하나님은 흙으로 사람을 만드셨어요","아브람의 조카 롯"],
+    ["04-04",14,"에덴동산","이삭을 바친 아브라함"],
+    ["04-11",15,"방주에 타세요","오래 참은 이삭"],
+    ["04-18",16,"바벨탑을 쌓았어요","하나님의 축복을 버린 에서"],
+    ["04-25",17,"하나님 말씀을 따른 아브람","하나님과 씨름한 야곱"],
+    ["05-02",18,"이삭을 바친 아브라함","총리가 된 요셉"],
+    ["05-09",19,"쌍둥이 형제 에서와 야곱","형들을 용서한 요셉"],
+    ["05-16",20,"총리가 된 요셉","보호를 받은 아기 모세"],
+    ["05-23",21,"물에서 건진 모세","애굽에 재앙을 내리신 하나님"],
+    ["05-30",22,"열가지 재앙","하나님의 유월절"],
+    ["06-06",23,"홍해를 건넜어요","홍해를 가르신 하나님"],
+    ["06-13",24,"광야에서 지켜주신 하나님","하늘에서 내려 온 만나"],
+    ["06-20",25,"하나님을 의지한 여호수아와 갈렙","하나님께서 주신 율법"],
+    ["06-27",26,"무너진 여리고성","금송아지를 숭배한 이스라엘 백성"],
+    ["07-04",27,"믿음의 승리자 기드온","성막을 지은 이스라엘 백성"],
+    ["07-11",28,"힘을 잃은 삼손","죄를 용서받는 제사"],
+    ["07-18",29,"말씀을 따르지 않은 사울 왕","정탐꾼들의 보고"],
+    ["07-25",30,"용감한 다윗","놋뱀을 바라봄"],
+    ["08-01",31,"다윗과 요나단","새 지도자 여호수아"],
+    ["08-08",32,"지혜의 왕 솔로몬","요단강을 건너감"],
+    ["08-15",33,"선지자 엘리야","무너진 여리고 성벽"],
+    ["08-22",34,"기도하는 다니엘","아간의 범죄"],
+    ["08-29",35,"물고기 뱃속에 갇힌 요나","가나안을 정복한 이스라엘"],
+    ["09-05",36,"말씀대로 예수님께서 태어나셨어요","도피성"],
+    ["09-12",37,"지혜로우신 예수님","섬길 자를 택하라"],
+    ["09-19",38,"시험을 이기신 예수님","이스라엘을 구한 사사"],
+    ["09-26",39,"예수님께서는 어린이를 사랑하세요","기드온과 삼백용사"],
+    ["10-03",40,"물로 포도주를 만드셨어요","사사 삼손"],
+    ["10-10",41,"예수님께서 아픈 사람을 고쳐 주셨어요","룻의 믿음"],
+    ["10-17",42,"많은 사람을 먹이셨어요","사무엘을 부르신 하나님"],
+    ["10-24",43,"거친 바다를 잔잔하게 하셨어요","사울의 불순종"],
+    ["10-31",44,"죽은 나사로를 살리셨어요","골리앗을 죽인 다윗"],
+    ["11-07",45,"다시 찾은 아들","다윗과 요나단의 우정"],
+    ["11-14",46,"삭개오는 예수님을 만났어요","사울의 목숨을 살려준 다윗"],
+    ["11-21",47,"예수님께서 제자의 발을 씻기셨어요","왕이 된 다윗"],
+    ["11-28",48,"고난 받으신 예수님","다윗과 절뚝발이 왕자"],
+    ["12-05",49,"예수님께서 다시 살아나셨어요","지혜를 구한 솔로몬"],
+    ["12-12",50,"다시 오실 예수님","성전을 지은 솔로몬"],
+    ["12-19",51,"천국","나누어진 나라"],
+    ["12-26",52,"하나님 감사해요","학년을 마치며"]
+  ];
+
+  function seedInitialLessonTopics() {
+    let added = false;
+    INITIAL_2027_LESSON_TOPICS.forEach(([md, week, kinderTitle, elementaryTitle]) => {
+      const date = `2027-${md}`;
+      [["kinder", kinderTitle], ["elementary", elementaryTitle]].forEach(([dept, title]) => {
+        if (state.lessons.some(l => l.date === date && l.dept === dept)) return;
+        const lesson = { id: `ls_2027_${dept}_${md.replace("-", "")}`, dept, date, week: `${week}과`, title, scripture: "", uploadedByViewer: false };
+        state.lessons.push(lesson);
+        syncLessonToDuty(lesson);
+        added = true;
+      });
+    });
+    return added;
   }
 
   function getStudentClasses() {
@@ -1648,10 +1732,11 @@
       updateCloudBadge("ok");
       if (snap.exists() && snap.data().payload) {
         state = { ...state, ...snap.data().payload };
-        ensureDataIntegrity();
+        const seededLessons = ensureDataIntegrity();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         document.getElementById("baseYearSelect").value = String(state.baseYear || 2026);
         renderAll();
+        if (seededLessons) saveState(true);
         addCloudLog("Firestore 최신 데이터 수신 완료");
       } else {
         addCloudLog("문서 준비 완료 — 첫 저장 시 자동 생성됩니다.");
@@ -3151,44 +3236,63 @@
   }
 
   /* ================= TAB 5: 주별 공과 ================= */
+  let lessonDeptFilter = "all";
+  let lessonEntryDept = "kinder";
+  function getLessonDeptLabel(lesson) {
+    if (lesson.dept === "kinder") return "유치부";
+    if (lesson.dept === "elementary") return "초등부 (1·2반 공통)";
+    return "공통(이전 자료)";
+  }
+  function getLessonMemory(lesson) { return lesson.memory || lesson.verse || ""; }
+  function setLessonDept(dept) {
+    lessonEntryDept = dept === "elementary" ? "elementary" : "kinder";
+    document.getElementById("lessonDeptKinderBtn").classList.toggle("active", lessonEntryDept === "kinder");
+    document.getElementById("lessonDeptElementaryBtn").classList.toggle("active", lessonEntryDept === "elementary");
+  }
+  function setLessonDeptFilter(dept, btn) {
+    lessonDeptFilter = dept;
+    btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderLessons();
+  }
   function renderLessons() {
     const q = (document.getElementById("lessonSearch").value || "").trim().toLowerCase();
     const sorted = [...state.lessons].sort((a,b) => (a.date||"").localeCompare(b.date||""));
+    const deptLessons = sorted.filter(l => lessonDeptFilter === "all" || l.dept === lessonDeptFilter);
     const todayStr = toDateStr(new Date());
-    const upcoming = sorted.find(l => (l.date || "") >= todayStr) || sorted[sorted.length - 1];
+    const upcoming = deptLessons.find(l => (l.date || "") >= todayStr) || deptLessons[deptLessons.length - 1];
 
     document.getElementById("nextLessonBanner").innerHTML = upcoming ? `
       <div class="next-lesson-banner">
         <div>
-          <div style="font-size:11.5px; color:#94a3b8; font-weight:600;">다가오는 주일 공과 · ${esc(upcoming.date)} (${esc(upcoming.week || "주일")})</div>
+          <div style="font-size:11.5px; color:#94a3b8; font-weight:600;">다가오는 주일 공과 · ${esc(getLessonDeptLabel(upcoming))} · ${esc(upcoming.date)} (${esc(upcoming.week || "주일")})</div>
           <div style="font-size:16px; font-weight:700; margin-top:3px;">${esc(upcoming.title)}</div>
-          <div style="font-size:12.5px; color:#cbd5e1; margin-top:3px;">${esc(upcoming.scripture || "-")} ${upcoming.verse ? `| ${esc(upcoming.verse)}` : ""}</div>
+          <div style="font-size:12.5px; color:#cbd5e1; margin-top:3px;">${esc(upcoming.scripture || "-")} ${getLessonMemory(upcoming) ? `| 암송 ${esc(getLessonMemory(upcoming))}` : ""}</div>
+          ${upcoming.praise ? `<div style="font-size:12.5px; color:#cbd5e1; margin-top:3px;">찬양: ${esc(upcoming.praise)}</div>` : ""}
         </div>
-        ${upcoming.note ? `<div style="background:#1e293b; border:1px solid #334155; padding:7px 12px; border-radius:7px; font-size:12px;">준비물: ${esc(upcoming.note)}</div>` : ""}
       </div>` : "";
 
-    const filtered = sorted.filter(l => !q || `${l.date} ${l.week} ${l.title} ${l.scripture} ${l.verse}`.toLowerCase().includes(q));
+    const filtered = deptLessons.filter(l => !q || `${l.date} ${getLessonDeptLabel(l)} ${l.week} ${l.title} ${l.scripture} ${l.praise || ""} ${getLessonMemory(l)}`.toLowerCase().includes(q));
     document.getElementById("lessonTableBody").innerHTML = filtered.map(l => `
       <tr>
         <td><strong>${esc(l.date || "-")}</strong></td><td>${esc(l.week || "-")}</td><td><strong>${esc(l.title || "-")}</strong></td>
-        <td>${esc(l.scripture || "-")}</td><td style="white-space:normal;min-width:200px;">${esc(l.verse || "-")}</td>
-        <td>${esc(l.note || "")}</td>
-        <td>${l.uploadedByViewer ? `<span class="badge badge-viewer-up">뷰어 업로드</span>` : `<span class="badge badge-viewer">관리자</span>`}</td>
+        <td>${esc(l.scripture || "-")}</td><td>${esc(l.praise || "-")}</td><td>${esc(getLessonMemory(l) || "-")}</td>
         <td class="admin-only">
           <button class="btn btn-xs" onclick="openLessonModal('${l.id}')">수정</button>
           <button class="btn btn-danger-outline btn-xs" onclick="deleteLesson('${l.id}')">삭제</button>
         </td>
-      </tr>`).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:26px;">등록된 공과가 없습니다.</td></tr>`;
+      </tr>`).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:26px;">등록된 공과가 없습니다.</td></tr>`;
 
     document.getElementById("lessonMobileCards").innerHTML = filtered.map(l => `
       <div class="m-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
           <strong style="font-size:12px;color:var(--text-sub);">${esc(l.date || "-")} (${esc(l.week || "-")})</strong>
-          ${l.uploadedByViewer ? `<span class="badge badge-viewer-up">뷰어 업로드</span>` : ''}
+          <span class="badge badge-class">${esc(getLessonDeptLabel(l))}</span>
         </div>
         <div style="font-size:14px;font-weight:700;">${esc(l.title || "-")}</div>
-        <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">${esc(l.scripture || "-")}</div>
-        ${l.verse ? `<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${esc(l.verse)}</div>` : ''}
+        <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">성경 본문: ${esc(l.scripture || "-")}</div>
+        <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">찬양: ${esc(l.praise || "-")}</div>
+        <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">암송: ${esc(getLessonMemory(l) || "-")}</div>
       </div>`).join("") || `<div class="m-card" style="text-align:center;color:var(--muted);">등록된 공과가 없습니다.</div>`;
   }
   function openLessonModal(id = null) {
@@ -3200,19 +3304,36 @@
     document.getElementById("lsWeek").value = l ? l.week : "";
     document.getElementById("lsTitle").value = l ? l.title : "";
     document.getElementById("lsScripture").value = l ? l.scripture : "";
-    document.getElementById("lsVerse").value = l ? l.verse : "";
-    document.getElementById("lsNote").value = l ? l.note : "";
+    document.getElementById("lsPraise").value = l ? (l.praise || "") : "";
+    document.getElementById("lsMemory").value = l ? getLessonMemory(l) : "";
+    setLessonDept(l && l.dept === "elementary" ? "elementary" : "kinder");
     openModal("lessonModal");
+  }
+  function syncLessonToDuty(lesson) {
+    if (lesson.dept !== "kinder" && lesson.dept !== "elementary") return;
+    let duty = state.duties.find(d => d.date === lesson.date);
+    if (!duty) {
+      duty = { id: "dt_" + Date.now(), date: lesson.date, contentByDept: {}, kinder: {}, ban1: {}, ban2: {} };
+      state.duties.push(duty);
+    }
+    const existing = getDutyDeptContent(duty, lesson.dept);
+    duty.contentByDept = duty.contentByDept || {};
+    const synced = { ...existing, topic: lesson.title || "" };
+    if (typeof lesson.praise === "string") synced.praiseTitle = lesson.praise;
+    if (typeof lesson.memory === "string" || typeof lesson.verse === "string") synced.memoryVerse = getLessonMemory(lesson);
+    duty.contentByDept[lesson.dept] = synced;
   }
   function saveLesson() {
     if (!isAdmin) return;
     const title = document.getElementById("lsTitle").value.trim(), date = document.getElementById("lsDate").value;
     if (!title || !date) return alert("날짜와 공과 제목을 입력하세요.");
     const id = document.getElementById("lsId").value;
-    const obj = { id: id || "ls_" + Date.now(), date, week: document.getElementById("lsWeek").value.trim(), title, scripture: document.getElementById("lsScripture").value.trim(), verse: document.getElementById("lsVerse").value.trim(), note: document.getElementById("lsNote").value.trim(), uploadedByViewer: false };
+    const existing = id ? state.lessons.find(x => x.id === id) : null;
+    const obj = { id: id || "ls_" + Date.now(), dept: lessonEntryDept, date, week: document.getElementById("lsWeek").value.trim(), title, scripture: document.getElementById("lsScripture").value.trim(), praise: document.getElementById("lsPraise").value.trim(), memory: document.getElementById("lsMemory").value.trim(), note: existing?.note || "", uploadedByViewer: false };
     if (id) { const i = state.lessons.findIndex(x => x.id === id); if (i >= 0) state.lessons[i] = obj; }
     else state.lessons.push(obj);
-    saveState(); closeModal("lessonModal"); renderLessons(); showToast("공과 저장 완료");
+    syncLessonToDuty(obj);
+    saveState(); closeModal("lessonModal"); renderLessons(); renderDuties(); showToast("공과 저장 및 기능 반영 완료");
   }
   function deleteLesson(id) {
     if (!isAdmin || !confirm("삭제할까요?")) return;
@@ -3220,25 +3341,40 @@
     saveState(); renderLessons();
   }
   function downloadLessonTemplate() {
-    exportExcel([["날짜(주일)","주차/과","공과제목","성경본문","핵심말씀","준비물/비고"],["2026-12-20","51과","예수님이 오셨어요","누가복음 2:1-14","구주가 나셨으니","활동지"]], "주별공과_양식.xlsx");
+    exportExcel([["부서","날짜(주일)","주차/과","공과제목","성경본문","찬양","암송"],["유치부","2027-01-03","1과","친구야 안녕","","",""]], "주별공과_양식.xlsx");
   }
   function uploadLessonExcel(e) {
     readExcelFile(e, rows => {
       let added = 0;
+      const header = (rows[0] || []).map(v => String(v || "").trim());
+      const hasDeptColumn = header.some(v => v.includes("부서"));
+      const hasHeader = header.some(v => v.includes("날짜") || v.includes("공과제목"));
+      const col = (part, fallback) => { const i = hasHeader ? header.findIndex(v => v.includes(part)) : -1; return i >= 0 ? i : fallback; };
+      const deptCol = hasDeptColumn ? header.findIndex(v => v.includes("부서")) : -1;
+      const dateCol = col("날짜", hasDeptColumn ? 1 : 0);
+      const weekCol = col("주차", hasDeptColumn ? 2 : 1);
+      const titleCol = col("공과제목", hasDeptColumn ? 3 : 2);
+      const scriptureCol = col("성경", hasDeptColumn ? 4 : 3);
+      const praiseCol = col("찬양", hasDeptColumn ? 5 : -1);
+      const memoryCol = col("암송", hasDeptColumn ? 6 : 4);
       rows.forEach((r, idx) => {
-        if (idx === 0 && String(r[0] || "").includes("날짜")) return;
-        const title = String(r[2] || "").trim(); if (!title) return;
-        state.lessons.push({
-          id: "ls_" + Date.now() + "_" + idx, date: normalizeDateCell(r[0]), week: String(r[1]||"").trim(),
-          title, scripture: String(r[3]||"").trim(), verse: String(r[4]||"").trim(), note: String(r[5]||"").trim(),
-          uploadedByViewer: !isAdmin
-        });
+        if (idx === 0 && hasHeader) return;
+        const title = String(r[titleCol] || "").trim(); if (!title) return;
+        const deptText = deptCol >= 0 ? String(r[deptCol] || "").trim() : "";
+        const dept = /초등/.test(deptText) ? "elementary" : /유치/.test(deptText) ? "kinder" : (hasDeptColumn ? "kinder" : "all");
+        const lesson = {
+          id: "ls_" + Date.now() + "_" + idx, dept, date: normalizeDateCell(r[dateCol]), week: String(r[weekCol]||"").trim(),
+          title, scripture: String(r[scriptureCol]||"").trim(), praise: praiseCol >= 0 ? String(r[praiseCol]||"").trim() : "",
+          memory: memoryCol >= 0 ? String(r[memoryCol]||"").trim() : "", uploadedByViewer: !isAdmin
+        };
+        state.lessons.push(lesson);
+        syncLessonToDuty(lesson);
         added++;
       });
       if (!added) return;
       saveState(true);
-      renderLessons();
-      showToast(`공과 ${added}건 업로드 완료`);
+      renderLessons(); renderDuties();
+      showToast(`공과 ${added}건 업로드 및 기능 반영 완료`);
     });
   }
 
@@ -3492,10 +3628,12 @@
   function fillDutyFromLesson() {
     const dt = document.getElementById("dtDate").value;
     if (!dt) return alert("먼저 날짜를 선택하세요.");
-    const ls = state.lessons.find(l => l.date === dt);
+    const ls = state.lessons.find(l => l.date === dt && l.dept === activeDutyDept) || state.lessons.find(l => l.date === dt && !l.dept);
     if (!ls) return showToast(`${dt} 날짜에 등록된 주별 공과가 없습니다.`);
     if (ls.title) document.getElementById("dtDeptTopic").value = ls.title;
-    if (ls.verse) document.getElementById("dtDeptMemoryVerse").value = ls.verse;
+    if (ls.praise) document.getElementById("dtDeptPraiseTitle").value = ls.praise;
+    const memory = getLessonMemory(ls);
+    if (memory) document.getElementById("dtDeptMemoryVerse").value = memory;
     collectDutyDeptForm();
     showToast("주별 공과 내용을 불러왔습니다.");
   }
@@ -3598,7 +3736,7 @@
     setClassHead, updateAssignHeadSelect,
     handleEventFileChange, removeEventAttachment, previewEventAttachment, previewTempAttachment, closeFilePreviewModal,
     cancelPasteMode, onCalDrop, onCalCellClick, onCalEventClick, onEventDragStart, quickCopyEvent, startPasteFromModal, saveEvent, deleteEvent,
-    renderLessons, downloadLessonTemplate, uploadLessonExcel, openLessonModal, saveLesson, deleteLesson,
+    renderLessons, setLessonDept, setLessonDeptFilter, downloadLessonTemplate, uploadLessonExcel, openLessonModal, saveLesson, deleteLesson,
     renderDuties, toggleDutyMonth, toggleDutyWeek, toggleAllDutyMonths, searchDutyName, clearDutySearch,
     openDutyModal, setDutyDept, fillDutyFromLesson, saveDuty, deleteDuty, exportDutiesImage
   });
