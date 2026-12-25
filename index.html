@@ -1534,6 +1534,28 @@
     }
   }
 
+  function ensureUniqueDutyIds() {
+    const seen = new Set();
+    let changed = false;
+    state.duties.forEach(duty => {
+      if (duty.id && !seen.has(duty.id)) { seen.add(duty.id); return; }
+      const base = `dt_${String(duty.date || "legacy").replace(/\D/g, "") || "legacy"}`;
+      let id = base, suffix = 2;
+      while (seen.has(id)) id = `${base}_${suffix++}`;
+      duty.id = id;
+      seen.add(id);
+      changed = true;
+    });
+    return changed;
+  }
+
+  function createDutyId(date) {
+    const base = `dt_${String(date || "").replace(/\D/g, "") || Date.now()}`;
+    let id = base, suffix = 2;
+    while (state.duties.some(duty => duty.id === id)) id = `${base}_${suffix++}`;
+    return id;
+  }
+
   function ensureDataIntegrity() {
     if (!Array.isArray(state.teachers)) state.teachers = [...INITIAL_TEACHERS];
     if (!Array.isArray(state.classes)) state.classes = JSON.parse(JSON.stringify(INITIAL_CLASSES));
@@ -1549,9 +1571,10 @@
     });
     if (!Array.isArray(state.lessons)) state.lessons = [];
     if (!Array.isArray(state.duties)) state.duties = [];
+    const repairedDutyIds = ensureUniqueDutyIds();
     const seededLessons = seedInitialLessonTopics();
     applyAscendingSort();
-    return seededLessons;
+    return seededLessons || repairedDutyIds;
   }
 
   const INITIAL_2027_LESSON_TOPICS = [
@@ -3313,7 +3336,7 @@
     if (lesson.dept !== "kinder" && lesson.dept !== "elementary") return;
     let duty = state.duties.find(d => d.date === lesson.date);
     if (!duty) {
-      duty = { id: "dt_" + Date.now(), date: lesson.date, contentByDept: {}, kinder: {}, ban1: {}, ban2: {} };
+      duty = { id: createDutyId(lesson.date), date: lesson.date, contentByDept: {}, kinder: {}, ban1: {}, ban2: {} };
       state.duties.push(duty);
     }
     const existing = getDutyDeptContent(duty, lesson.dept);
@@ -3651,7 +3674,7 @@
       ban2[role] = document.getElementById(`dt2_${role}`).value.trim();
     });
     const obj = {
-      id: id || "dt_" + Date.now(),
+      id: id || createDutyId(date),
       date,
       contentByDept: {
         kinder: { ...tempDutyContentByDept.kinder },
